@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>লাইভ ডাইনামিক স্কোরকার্ড ও টুর্নামেন্ট টেবিল ভিউ</title>
+    <style>
+        /* আধুনিক ও প্রিমিয়াম গ্লোবাল স্টাইল */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #0f172a, #1e3a8a);
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            --accent-orange: #f59e0b;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: var(--bg-main); 
+            padding: 16px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            margin: 0;
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 620px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+        }
+
+        /* কার্ড ডিজাইন আপগ্রেড */
+        .scorecard, .points-table-card, .full-scorecard-card { 
+            width: 100%; 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease;
+        }
+        
+        /* গর্জিয়াস হেডার গ্রাডিয়েন্ট */
+        .header { 
+            background: var(--primary-gradient); 
+            color: white; 
+            padding: 30px 20px; 
+            text-align: center; 
+            position: relative; 
+        }
+
+        .live-tag { 
+            position: absolute; 
+            top: 15px; 
+            left: 15px; 
+            background: var(--accent-red); 
+            color: white; 
+            padding: 5px 12px; 
+            border-radius: 30px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            animation: blink 1.5s infinite; 
+            letter-spacing: 1px; 
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tournament-title {
+            margin: 0; 
+            font-size: 20px; 
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .match-teams {
+            margin: 10px 0; 
+            color: #93c5fd; 
+            font-size: 16px; 
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        /* স্পোর্টস অ্যাপ স্টাইল বড় বড় লাইভ স্কোর */
+        .score { 
+            font-size: 56px; 
+            font-weight: 800; 
+            color: #00ff87; 
+            margin: 10px 0; 
+            font-family: 'Courier New', monospace;
+            letter-spacing: -1px;
+            text-shadow: 0 0 10px rgba(0, 255, 135, 0.2);
+        }
+
+        .overs-info {
+            color: #e2e8f0; 
+            font-size: 14px;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        
+        /* তথ্য ও লাইভ বল ট্র্যাকার */
+        .info-row { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 14px 20px; 
+            background: #f8fafc; 
+            border-bottom: 1px solid #e2e8f0; 
+            font-weight: 600; 
+            font-size: 13.5px; 
+            color: #475569;
+        }
+
+        .timeline-section {
+            background: #fffbeb; 
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 20px;
+        }
+        .timeline-title {
+            font-size: 12px; 
+            color: #b45309; 
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ball-timeline { 
+            display: flex; 
+            gap: 8px; 
+            align-items: center; 
+            overflow-x: auto; 
+            min-height: 36px; 
+            padding-bottom: 4px;
+        }
+        /* স্ক্রোলবার হাইড করার ট্রিক */
+        .ball-timeline::-webkit-scrollbar { display: none; }
+        .ball-timeline { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .ball-circle { 
+            width: 32px; 
+            height: 32px; 
+            background: #475569; 
+            color: white; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 13px; 
+            font-weight: 700; 
+            flex-shrink: 0; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        .ball-wkt { background: var(--accent-red) !important; box-shadow: 0 3px 8px rgba(239,68,68,0.3) !important; }
+        .ball-four { background: var(--accent-blue) !important; box-shadow: 0 3px 8px rgba(59,130,246,0.3) !important; }
+        .ball-six { background: var(--accent-green) !important; box-shadow: 0 3px 8px rgba(16,185,129,0.3) !important; }
+        
+        /* টেবিল মডার্ন ডিজাইন */
+        .score-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .score-table th { 
+            background: #f1f5f9; 
+            color: #475569; 
+            font-weight: 700; 
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            text-align: center;
+        }
+        .score-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; text-align: center; color: #334155; }
+        .score-table td:first-child, .score-table th:first-child { text-align: left; font-weight: 500; }
+        
+        .active-batsman { background: #f0fdf4 !important; font-weight: 600; color: #15803d !important; }
+        .active-batsman td { color: #166534 !important; }
+        
+        /* টেবিল হেডার টাইটেল গ্রাডিয়েন্ট */
+        .table-header-title { 
+            background: linear-gradient(135deg, #1e293b, #0f172a) !important; 
+            color: white !important; 
+            font-size: 15px !important; 
+            font-weight: 700 !important;
+            padding: 16px 20px !important; 
+            letter-spacing: 0.5px;
+        }
+        .sub-header-title { 
+            background: #e2e8f0 !important; 
+            color: #0f172a !important; 
+            font-weight: 700 !important; 
+            text-align: left !important; 
+            padding: 10px 16px !important; 
+            font-size: 13px; 
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .pos-col { font-weight: 700; color: #94a3b8; width: 40px; }
+        .team-name-col { font-weight: 700; color: #1e293b; }
+        .pts-col { font-weight: 800; color: #1e40af; background: #eff6ff !important; }
+        .top-teams { background: #f8fafc; }
+        .top-teams .pos-col { color: var(--accent-green); }
+        .out-player { background: #fef2f2 !important; }
+
+        /* মডার্ন স্কোয়াড সেকশন */
+        .squad-container { padding: 20px; display: flex; flex-direction: column; gap: 20px; background: #fafafa; border-top: 1px solid #e2e8f0; }
+        .squad-box { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; overflow: hidden; }
+        .squad-title { font-size: 14px; color: white; margin: 0; padding: 12px 16px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+        
+        .bg-batting { background: linear-gradient(135deg, #15803d, #166534); }
+        .bg-fielding { background: linear-gradient(135deg, #b91c1c, #991b1b); }
+        
+        .player-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px; max-height: 200px; overflow-y: auto; }
+        .player-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+        
+        .badge-bat { background: #dbeafe; color: #1e40af; font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+        .badge-bowl { background: #fef3c7; color: #92400e; font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 700; }
+
+        @keyframes blink { 0% {opacity: 1; transform: scale(1);} 50% {opacity: 0.4; transform: scale(0.98);} 100% {opacity: 1; transform: scale(1);} }
+        
+        /* রেসপনসিভনেস (ছোট ডিভাইসের জন্য ছোট ফন্ট) */
+        @media (max-width: 480px) {
+            .score { font-size: 44px; }
+            .tournament-title { font-size: 17px; }
+            .player-grid { grid-template-columns: 1fr; }
+            .score-table th, .score-table td { padding: 10px 8px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ১. প্রধান লাইভ স্কোর পার্ট -->
+    <div class="scorecard">
+        <div class="header">
+            <span class="live-tag">● LIVE MATCH</span>
+            <h1 class="tournament-title">আন্ত ইউনিয়ন শর্টপিস ক্রিকেট টুর্নামেন্ট-২০২৬ইং</h1>
+            <div class="match-teams" id="pub-teams">ম্যাচ লোড হচ্ছে...</div>
+            <div class="score" id="pub-score">0 / 0</div>
+            <div class="overs-info">ওভার: <span id="pub-overs" style="font-weight: 700; color: #fff;">0.0</span> / ১২</div>
+        </div>
+
+        <!-- ২. চলতি রান রেট এবং অতিরিক্ত তথ্য -->
+        <div class="info-row">
+            <span>CRR: <span id="pub-crr" style="color: var(--accent-blue); font-size: 15px;">0.00</span></span>
+            <span style="font-weight: 500; color: var(--text-muted);">बোলার কোটা: সর্বোচ্চ ২ ওভার</span>
+        </div>
+
+        <!-- ৩. বল টু বল লাইভ হিস্ট্রি -->
+        <div class="timeline-section">
+            <div class="timeline-title">এই ওভারের বলসমূহ</div>
+            <div class="ball-timeline" id="over-timeline">
+                <span style="color: #94a3b8; font-style: italic; font-size: 13px;">কোনো বল খেলা হয়নি</span>
+            </div>
+        </div>
+
+        <!-- ৪. লাইভ পিচ পারফরম্যান্স (চলতি ব্যাটসম্যান ও বোলার) -->
+        <div style="overflow-x: auto;">
+            <table class="score-table">
+                <thead>
+                    <tr><th>ব্যাটসম্যান</th><th>রান</th><th>বল</th><th>৪</th><th>৬</th><th>SR</th></tr>
+                </thead>
+                <tbody id="batsmen-body">
+                    <tr class="active-batsman"><td>--- *</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td></tr>
+                    <tr><td>---</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="overflow-x: auto; border-top: 4px solid #f1f5f9;">
+            <table class="score-table">
+                <thead>
+                    <tr><th>বোলার</th><th>ওভার</th><th>রান</th><th>উইকেট</th><th>ECON</th></tr>
+                </thead>
+                <tbody id="bowler-body">
+                    <tr style="background: #fffdeb;"><td>---</td><td>0.0</td><td>0</td><td>0</td><td>0.00</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ৫. ডুয়াল স্কোয়াড সিস্টেম -->
+        <div class="squad-container">
+            <div class="squad-box">
+                <div class="squad-title bg-batting">
+                    <span id="title-batting-team">🏏 ব্যাটিং স্কোয়াড</span>
+                    <span style="opacity: 0.8; font-size: 12px;">LIVE</span>
+                </div>
+                <div class="player-grid" id="grid-batting-players">
+                    <div style="color: #94a3b8; font-size: 13px; grid-column: span 2; text-align: center; padding: 10px;">ব্যাটিং দলের খেলোয়াড় পাওয়া যায়নি।</div>
+                </div>
+            </div>
+
+            <div class="squad-box">
+                <div class="squad-title bg-fielding">
+                    <span id="title-fielding-team">🛡️ ফিল্ডিং স্কোয়াড</span>
+                    <span style="opacity: 0.8; font-size: 12px;">FIELDING</span>
+                </div>
+                <div class="player-grid" id="grid-fielding-players">
+                    <div style="color: #94a3b8; font-size: 13px; grid-column: span 2; text-align: center; padding: 10px;">ফিল্ডিং দলের খেলোয়াড় পাওয়া যায়নি।</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ৬. পূর্ণাঙ্গ ফুল ইনিংস স্কোরকার্ড মডিউল -->
+    <div class="full-scorecard-card" style="overflow-x: auto;">
+        <table class="score-table">
+            <thead>
+                <tr>
+                    <th colspan="6" class="table-header-title">📋 পূর্ণাঙ্গ ইনিংস স্কোরকার্ড (Full Card)</th>
+                </tr>
+                <tr>
+                    <th colspan="6" class="sub-header-title" id="full-batting-team-title">🏏 ব্যাটিং পারফরম্যান্স</th>
+                </tr>
+                <tr>
+                    <th>ব্যাটসম্যান</th>
+                    <th>রান</th>
+                    <th>বল</th>
+                    <th>৪</th>
+                    <th>৬</th>
+                    <th>SR</th>
+                </tr>
+            </thead>
+            <tbody id="full-batsmen-body">
+                <!-- ডাইনামিক ফুল ব্যাটিং ডাটা এখানে লোড হবে -->
+            </tbody>
+        </table>
+
+        <table class="score-table" style="border-top: 4px solid #e2e8f0; margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th colspan="5" class="sub-header-title" id="full-fielding-team-title">🛡️ বোলিং ও ফিল্ডিং পারফরম্যান্স</th>
+                </tr>
+                <tr>
+                    <th>বোলার</th>
+                    <th>ওভার</th>
+                    <th>রান</th>
+                    <th>উইকেট</th>
+                    <th>ECON</th>
+                </tr>
+            </thead>
+            <tbody id="full-bowler-body">
+                <!-- ডাইনামিক ফুল বোলিং ডাটা এখানে লোড হবে -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ৭. টুর্নামেন্ট অল টিম পয়েন্টস টেবিল মডিউল -->
+    <div class="points-table-card" style="overflow-x: auto;">
+        <table class="score-table">
+            <thead>
+                <tr>
+                    <th colspan="7" class="table-header-title">📊 টুর্নামেন্ট পয়েন্টস টেবিল (All 9 Teams)</th>
+                </tr>
+                <tr>
+                    <th style="width: 50px; text-align: center;">স্থান</th>
+                    <th style="text-align: left;">টিম</th>
+                    <th>P</th>
+                    <th>W</th>
+                    <th>L</th>
+                    <th style="background: #e0f2fe; color: #0369a1;">PTS</th>
+                    <th>NRR</th>
+                </tr>
+            </thead>
+            <tbody id="points-table-body">
+                <!-- ডাইনামিক টুর্নামেন্ট ডাটা -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // আপনার আগের সব স্ক্রিপ্ট বা জাভাস্ক্রিপ্ট লজিক হুবহু এখানে থাকবে (কোনো পরিবর্তন করা হয়নি)
+    let lastJsonString = "";
+    let thisOverBalls = [];
+    
+    let outBatsmenRegistry = JSON.parse(localStorage.getItem("outBatsmenRegistryJson")) || {};
+    let previousWicketsCount = parseInt(localStorage.getItem("prevWicketsCount")) || 0;
+    let lastActiveStriker = localStorage.getItem("lastActiveStrikerName") || "";
+
+    const defaultTournamentData = [
+        { name: "Team Alpha", p: 4, w: 3, l: 1, pts: 6, nrr: "+1.250" },
+        { name: "Team Beta", p: 4, w: 3, l: 1, pts: 6, nrr: "+0.850" },
+        { name: "Team Gamma", p: 4, w: 2, l: 2, pts: 4, nrr: "+0.310" },
+        { name: "Team Delta", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.120" },
+        { name: "Team Omega", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.450" },
+        { name: "Team Sigma", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.620" },
+        { name: "Team Zeta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.210" },
+        { name: "Team Theta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.950" },
+        { name: "Team Iota", p: 4, w: 0, l: 4, pts: 0, nrr: "-1.110" }
+    ];
+
+    function loadPointsTable() {
+        let tableRaw = localStorage.getItem("tournamentPointsTable");
+        let teamsData = tableRaw ? JSON.parse(tableRaw) : defaultTournamentData;
+        
+        teamsData.sort((a, b) => b.pts - a.pts || parseFloat(b.nrr) - parseFloat(a.nrr));
+
+        let tableHtml = "";
+        teamsData.forEach((team, index) => {
+            let rowClass = index < 4 ? "top-teams" : "";
+            tableHtml += `
+                <tr class="${rowClass}">
+                    <td class="pos-col" style="text-align: center;">${index + 1}</td>
+                    <td class="team-name-col" style="text-align: left;">🏁 ${team.name}</td>
+                    <td>${team.p}</td>
+                    <td style="color: #16a34a; font-weight: 600;">${team.w}</td>
+                    <td style="color: #dc2626; font-weight: 600;">${team.l}</td>
+                    <td class="pts-col">${team.pts}</td>
+                    <td style="font-weight: 500;">${team.nrr}</td>
+                </tr>
+            `;
+        });
+        document.getElementById("points-table-body").innerHTML = tableHtml;
+        if(!tableRaw) {
+            localStorage.setItem("tournamentPointsTable", JSON.stringify(teamsData));
+        }
+    }
+
+    function fetchLiveScore() {
+        let jsonRaw = localStorage.getItem("liveMatchJson");
+        let dbRaw = localStorage.getItem("cricketDB");
+        let bowlerDbRaw = localStorage.getItem("bowlerStatsDB");
+        
+        if (!jsonRaw) return;
+        
+        let data = JSON.parse(jsonRaw);
+        let bowlerStats = bowlerDbRaw ? JSON.parse(bowlerDbRaw) : {};
+
+        if(data.totalBalls === 0 && data.totalRuns === 0 && data.totalWickets === 0) {
+            outBatsmenRegistry = {};
+            previousWicketsCount = 0;
+            lastActiveStriker = "";
+            localStorage.removeItem("outBatsmenRegistryJson");
+            localStorage.setItem("prevWicketsCount", 0);
+            localStorage.removeItem("lastActiveStrikerName");
+            thisOverBalls = [];
+        }
+
+        if (data.totalWickets > previousWicketsCount) {
+            if (lastActiveStriker && lastActiveStriker !== data.striker.name && lastActiveStriker !== data.nonStriker.name) {
+                if (!outBatsmenRegistry[lastActiveStriker]) {
+                    outBatsmenRegistry[lastActiveStriker] = {
+                        runs: parseInt(localStorage.getItem("lastStrikerRuns")) || 0,
+                        balls: parseInt(localStorage.getItem("lastStrikerBalls")) || 0,
+                        fours: parseInt(localStorage.getItem("lastStrikerFours")) || 0,
+                        sixes: parseInt(localStorage.getItem("lastStrikerSixes")) || 0
+                    };
+                    localStorage.setItem("outBatsmenRegistryJson", JSON.stringify(outBatsmenRegistry));
+                }
+            }
+            previousWicketsCount = data.totalWickets;
+            localStorage.setItem("prevWicketsCount", previousWicketsCount);
+        }
+
+        if (data.striker && data.striker.name) {
+            lastActiveStriker = data.striker.name;
+            localStorage.setItem("lastActiveStrikerName", lastActiveStriker);
+            localStorage.setItem("lastStrikerRuns", data.striker.runs || 0);
+            localStorage.setItem("lastStrikerBalls", data.striker.balls || 0);
+            localStorage.setItem("lastStrikerFours", data.striker.fours || 0);
+            localStorage.setItem("lastStrikerSixes", data.striker.sixes || 0);
+        }
+
+        document.getElementById("pub-score").innerText = `${data.totalRuns} / ${data.totalWickets}`;
+        let overs = Math.floor(data.totalBalls / 6);
+        let balls = data.totalBalls % 6;
+        document.getElementById("pub-overs").innerText = `${overs}.${balls}`;
+
+        if (data.totalBalls > 0) {
+            document.getElementById("pub-crr").innerText = (data.totalRuns / (data.totalBalls / 6)).toFixed(2);
+        } else {
+            document.getElementById("pub-crr").innerText = "0.00";
+        }
+
+        if (jsonRaw !== lastJsonString) {
+            if (data.totalBalls === 0) {
+                thisOverBalls = [];
+            } else {
+                if (balls === 1 && thisOverBalls.length >= 5) {
+                    thisOverBalls = []; 
+                }
+                
+                if (lastJsonString) {
+                    let oldData = JSON.parse(lastJsonString);
+                    if (data.totalBalls > oldData.totalBalls) {
+                        let runDiff = data.totalRuns - oldData.totalRuns;
+                        let wktDiff = data.totalWickets - oldData.totalWickets;
+                        
+                        if (wktDiff > 0) thisOverBalls.push("W");
+                        else if (runDiff === 4) thisOverBalls.push(4);
+                        else if (runDiff === 6) thisOverBalls.push(6);
+                        else if (runDiff === 0) thisOverBalls.push("•");
+                        else thisOverBalls.push(runDiff);
+                    }
+                }
+            }
+            lastJsonString = jsonRaw;
+            renderTimeline(data, balls);
+        }
+
+        let sSr = data.striker.balls > 0 ? ((data.striker.runs / data.striker.balls) * 100).toFixed(1) : "0.0";
+        let nSr = data.nonStriker.balls > 0 ? ((data.nonStriker.runs / data.nonStriker.balls) * 100).toFixed(1) : "0.0";
+        
+        document.getElementById("batsmen-body").innerHTML = `
+            <tr class="active-batsman"><td style="text-align:left; padding-left:20px;">🏏 ${data.striker.name || '---'} *</td><td><strong>${data.striker.runs}</strong></td><td>${data.striker.balls}</td><td>${data.striker.fours || 0}</td><td>${data.striker.sixes || 0}</td><td>${sSr}</td></tr>
+            <tr><td style="text-align:left; padding-left:20px;">👤 ${data.nonStriker.name || '---'}</td><td><strong>${data.nonStriker.runs}</strong></td><td>${data.nonStriker.balls}</td><td>${data.nonStriker.fours || 0}</td><td>${data.nonStriker.sixes || 0}</td><td>${nSr}</td></tr>
+        `;
+
+        let bOvers = Math.floor(data.bowler.balls / 6);
+        let bBalls = data.bowler.balls % 6;
+        let bEcon = data.bowler.balls > 0 ? (data.bowler.runs / (data.bowler.balls / 6)).toFixed(2) : "0.00";
+
+        document.getElementById("bowler-body").innerHTML = `
+            <tr style="background: #f8fafc;"><td style="text-align:left; padding-left:20px;">🥎 ${data.bowler.name || '---'}</td><td>${bOvers}.${bBalls}</td><td><strong>${data.bowler.runs}</strong></td><td><span style="color:var(--accent-red); font-weight:700;">${data.bowler.wickets}</span></td><td>${bEcon}</td></tr>
+        `;
+
+        if (dbRaw) {
+            let db = JSON.parse(dbRaw);
+            let battingTeamName = "ব্যাটিং দল";
+            let fieldingTeamName = "ফিল্ডিং দল";
+            let battingSquad = [];
+            let fieldingSquad = [];
+
+            for (let team in db) {
+                if (db[team].includes(data.striker.name) || db[team].includes(data.nonStriker.name)) {
+                    battingTeamName = team;
+                    battingSquad = db[team];
+                    break;
+                }
+            }
+            for (let team in db) {
+                if (db[team].includes(data.bowler.name) || bowlerStats[data.bowler.name]) {
+                    fieldingTeamName = team;
+                    fieldingSquad = db[team];
+                    break;
+                }
+            }
+
+            let keys = Object.keys(db);
+            if (battingSquad.length === 0 && keys.length > 0) { battingTeamName = keys[0]; battingSquad = db[keys[0]]; }
+            if (fieldingSquad.length === 0 && keys.length > 1) { fieldingTeamName = keys[1]; fieldingSquad = db[keys[1]]; }
+
+            document.getElementById("pub-teams").innerText = `${battingTeamName} বনাম ${fieldingTeamName}`;
+            document.getElementById("title-batting-team").innerText = `🏏 ${battingTeamName} (${battingSquad.length} জন)`;
+            document.getElementById("title-fielding-team").innerText = `🛡️ ${fieldingTeamName} (${fieldingSquad.length} জন)`;
+            
+            document.getElementById("full-batting-team-title").innerText = `🏏 ব্যাটিং পারফরম্যান্স - ${battingTeamName}`;
+            document.getElementById("full-fielding-team-title").innerText = `🛡️ বোলিং পারফরম্যান্স - ${fieldingTeamName}`;
+
+            let fullBatHtml = "";
+            battingSquad.forEach(player => {
+                let isStriker = (player === data.striker.name);
+                let isNonStriker = (player === data.nonStriker.name);
+                let isOut = outBatsmenRegistry[player] ? true : false;
+                
+                let pRuns = 0, pBalls = 0, pFours = 0, pSixes = 0, pSR = "0.0", rowStyle = "";
+                let statusName = player;
+                
+                if (isStriker) {
+                    pRuns = data.striker.runs; pBalls = data.striker.balls; pFours = data.striker.fours || 0; pSixes = data.striker.sixes || 0; pSR = sSr;
+                    rowStyle = "class='active-batsman'";
+                    statusName += " * <span style='color: #16a34a; font-size:11px; font-weight:bold;'>(ব্যাটিং)</span>";
+                } else if (isNonStriker) {
+                    pRuns = data.nonStriker.runs; pBalls = data.nonStriker.balls; pFours = data.nonStriker.fours || 0; pSixes = data.nonStriker.sixes || 0; pSR = nSr;
+                    rowStyle = "style='background: #fff; font-weight: 500;'";
+                    statusName += " <span style='color: #475569; font-size:11px;'>(ব্যাটিং)</span>";
+                } else if (isOut) {
+                    let outData = outBatsmenRegistry[player];
+                    pRuns = outData.runs || 0; 
+                    pBalls = outData.balls || 0; 
+                    pFours = outData.fours || 0; 
+                    pSixes = outData.sixes || 0;
+                    pSR = pBalls > 0 ? ((pRuns / pBalls) * 100).toFixed(1) : "0.0";
+                    rowStyle = "class='out-player' style='color: #94a3b8;'";
+                    statusName = `<span style="color: #dc2626; text-decoration: line-through; opacity: 0.7;">❌ ${player}</span> <span style='color: #dc2626; font-size:11px;'> (আউট)</span>`;
+                } else {
+                    statusName += " <span style='color:#94a3b8; font-size:11px;'>(এখনো নামেনি)</span>";
+                }
+
+                fullBatHtml += `
+                    <tr ${rowStyle}>
+                        <td style="text-align:left; padding-left:20px;">👤 ${statusName}</td>
+                        <td><strong>${pRuns}</strong></td>
+                        <td>${pBalls}</td>
+                        <td>${pFours}</td>
+                        <td>${pSixes}</td>
+                        <td style="color:#64748b;">${pSR}</td>
+                    </tr>`;
+            });
+            document.getElementById("full-batsmen-body").innerHTML = fullBatHtml;
+
+            let fullBowlHtml = "";
+            fieldingSquad.forEach(player => {
+                let isCurrentBowler = (player === data.bowler.name);
+                let hasBowledBefore = bowlerStats[player] ? true : false;
+                
+                let pOvers = "0.0", pRuns = 0, pWkts = 0, pEcon = "0.00", rowStyle = "";
+
+                if (isCurrentBowler) {
+                    pOvers = `${bOvers}.${bBalls}`; pRuns = data.bowler.runs; pWkts = data.bowler.wickets; pEcon = bEcon;
+                    rowStyle = "style='background: #fffdeb; font-weight: bold; color:#b45309;'";
+                    player += " 🎯 (চলতি)";
+                } else if (hasBowledBefore) {
+                    let oldBowl = bowlerStats[player];
+                    let oldOvers = Math.floor(oldBowl.balls / 6);
+                    let oldBalls = oldBowl.balls % 6;
+                    pOvers = `${oldOvers}.${oldBalls}`; pRuns = oldBowl.runs; pWkts = oldBowl.wickets;
+                    pEcon = oldBowl.balls > 0 ? (oldBowl.runs / (oldBowl.balls / 6)).toFixed(2) : "0.00";
+                    rowStyle = "style='background: #fff;'";
+                }
+
+                fullBowlHtml += `
+                    <tr ${rowStyle}>
+                        <td style="text-align:left; padding-left:20px;">👤 ${player}</td>
+                        <td>${pOvers}</td>
+                        <td>${pRuns}</td>
+                        <td><strong>${pWkts}</strong></td>
+                        <td style="color:#64748b;">${pEcon}</td>
+                    </tr>`;
+            });
+            document.getElementById("full-bowler-body").innerHTML = fullBowlHtml;
+
+            let batHtml = "";
+            battingSquad.forEach(player => {
+                let isOut = outBatsmenRegistry[player] ? true : false;
+                let badge = (player === data.striker.name) ? `<span class="badge-bat">স্ট্রাইকার *</span>` : (player === data.nonStriker.name) ? `<span class="badge-bat" style="background:#f1f5f9; color:#475569;">নন-স্ট্রাইকার</span>` : isOut ? `<span class="badge-bat" style="background:#fee2e2; color:#ef4444;">আউট</span>` : `<span style="color:#94a3b8; font-size:11px;">স্কোয়াড</span>`;
+                batHtml += `<div class="player-card" ${isOut ? 'style="opacity:0.5; background:#f8fafc;"':''}><span>👤 ${player}</span> ${badge}</div>`;
+            });
+            if(batHtml) document.getElementById("grid-batting-players").innerHTML = batHtml;
+
+            let fieldHtml = "";
+            fieldingSquad.forEach(player => {
+                let badge = (player === data.bowler.name) ? `<span class="badge-bowl">বোলিং 🎯</span>` : `<span style="color:#94a3b8; font-size:11px;">ফিল্ডার</span>`;
+                fieldHtml += `<div class="player-card"><span>👤 ${player}</span> ${badge}</div>`;
+            });
+            if(fieldHtml) document.getElementById("grid-fielding-players").innerHTML = fieldHtml;
+        }
+    }
+
+    function renderTimeline(data, currentBallNo) {
+        let timelineDiv = document.getElementById("over-timeline");
+        timelineDiv.innerHTML = "";
+        
+        if (data.totalBalls === 0) {
+            timelineDiv.innerHTML = `<span style="color: #94a3b8; font-style: italic; font-size: 13px;">ওভারের নতুন বলের অপেক্ষায়...</span>`;
+            return;
+        }
+        if (thisOverBalls.length === 0) {
+            timelineDiv.innerHTML = `<span style="color: #10b981; font-weight:700;">✨ নতুন ওভার শুরু হচ্ছে...</span>`;
+            return;
+        }
+        thisOverBalls.forEach(ball => {
+            let extraClass = (ball === "W") ? "ball-wkt" : (ball === 4) ? "ball-four" : (ball === 6) ? "ball-six" : "";
+            timelineDiv.innerHTML += `<div class="ball-circle ${extraClass}">${ball}</div>`;
+        });
+    }
+
+    setInterval(fetchLiveScore, 1000);
+    setInterval(loadPointsTable, 5000);
+    
+    window.onload = function() {
+        fetchLiveScore();
+        loadPointsTable();
+    };
+</script>
+
+</body>
+</html>
