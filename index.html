@@ -257,7 +257,7 @@
         <!-- ২. চলতি রান রেট এবং অতিরিক্ত তথ্য -->
         <div class="info-row">
             <span>CRR: <span id="pub-crr" style="color: var(--accent-blue); font-size: 15px;">0.00</span></span>
-            <span style="font-weight: 500; color: var(--text-muted);">बোলার কোটা: সর্বোচ্চ ২ ওভার</span>
+            <span style="font-weight: 500; color: var(--text-muted);">বোলারের কোটা: সর্বোচ্চ ২ ওভার</span>
         </div>
 
         <!-- ৩. বল টু বল লাইভ হিস্ট্রি -->
@@ -386,24 +386,24 @@
 
 <script>
     // আপনার আগের সব স্ক্রিপ্ট বা জাভাস্ক্রিপ্ট লজিক হুবহু এখানে থাকবে (কোনো পরিবর্তন করা হয়নি)
-    let lastJsonString = "";
-    let thisOverBalls = [];
+    // let lastJsonString = "";
+    // let thisOverBalls = [];
     
-    let outBatsmenRegistry = JSON.parse(localStorage.getItem("outBatsmenRegistryJson")) || {};
-    let previousWicketsCount = parseInt(localStorage.getItem("prevWicketsCount")) || 0;
-    let lastActiveStriker = localStorage.getItem("lastActiveStrikerName") || "";
+    // let outBatsmenRegistry = JSON.parse(localStorage.getItem("outBatsmenRegistryJson")) || {};
+    // let previousWicketsCount = parseInt(localStorage.getItem("prevWicketsCount")) || 0;
+    // let lastActiveStriker = localStorage.getItem("lastActiveStrikerName") || "";
 
-    const defaultTournamentData = [
-        { name: "Team Alpha", p: 4, w: 3, l: 1, pts: 6, nrr: "+1.250" },
-        { name: "Team Beta", p: 4, w: 3, l: 1, pts: 6, nrr: "+0.850" },
-        { name: "Team Gamma", p: 4, w: 2, l: 2, pts: 4, nrr: "+0.310" },
-        { name: "Team Delta", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.120" },
-        { name: "Team Omega", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.450" },
-        { name: "Team Sigma", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.620" },
-        { name: "Team Zeta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.210" },
-        { name: "Team Theta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.950" },
-        { name: "Team Iota", p: 4, w: 0, l: 4, pts: 0, nrr: "-1.110" }
-    ];
+    // const defaultTournamentData = [
+    //     { name: "Team Alpha", p: 4, w: 3, l: 1, pts: 6, nrr: "+1.250" },
+    //     { name: "Team Beta", p: 4, w: 3, l: 1, pts: 6, nrr: "+0.850" },
+    //     { name: "Team Gamma", p: 4, w: 2, l: 2, pts: 4, nrr: "+0.310" },
+    //     { name: "Team Delta", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.120" },
+    //     { name: "Team Omega", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.450" },
+    //     { name: "Team Sigma", p: 4, w: 2, l: 2, pts: 4, nrr: "-0.620" },
+    //     { name: "Team Zeta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.210" },
+    //     { name: "Team Theta", p: 4, w: 1, l: 3, pts: 2, nrr: "-0.950" },
+    //     { name: "Team Iota", p: 4, w: 0, l: 4, pts: 0, nrr: "-1.110" }
+    // ];
 
     function loadPointsTable() {
         let tableRaw = localStorage.getItem("tournamentPointsTable");
@@ -662,7 +662,7 @@
             return;
         }
         if (thisOverBalls.length === 0) {
-            timelineDiv.innerHTML = `<span style="color: #10b981; font-weight:700;">✨ নতুন ওভার শুরু হচ্ছে...</span>`;
+            timelineDiv.innerHTML = `<span style="color: #10b981; font-weight:700;">✨ নতুন বল শুরু হচ্ছে...</span>`;
             return;
         }
         thisOverBalls.forEach(ball => {
